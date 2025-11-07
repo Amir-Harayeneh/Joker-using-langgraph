@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🃏 Chat with The Joker</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Creepster&family=Roboto:wght@300;400;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #1a0033 0%, #2d004d 50%, #1a0033 100%);
+            color: #00ff00;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: "HA HA HA";
+            position: absolute;
+            font-size: 200px;
+            font-family: 'Creepster', cursive;
+            color: rgba(128, 0, 128, 0.05);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-15deg);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .container {
+            width: 95%;
+            max-width: 900px;
+            height: 90vh;
+            background: rgba(0, 0, 0, 0.85);
+            border: 3px solid #9d00ff;
+            border-radius: 20px;
+            box-shadow: 0 0 50px rgba(157, 0, 255, 0.5),
+                        inset 0 0 30px rgba(0, 255, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(90deg, #4b0082 0%, #6a0dad 50%, #4b0082 100%);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 3px solid #00ff00;
+            box-shadow: 0 4px 15px rgba(0, 255, 0, 0.3);
+        }
+
+        .header h1 {
+            font-family: 'Creepster', cursive;
+            font-size: 2.5em;
+            color: #00ff00;
+            text-shadow: 0 0 10px #00ff00,
+                         0 0 20px #9d00ff,
+                         2px 2px 5px #000;
+            animation: glitch 3s infinite;
+        }
+
+        .header p {
+            color: #b19cd9;
+            font-size: 0.9em;
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        @keyframes glitch {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-2px); }
+            40% { transform: translateX(2px); }
+            60% { transform: translateX(-2px); }
+            80% { transform: translateX(2px); }
+        }
+
+        .chat-area {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .chat-area::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .chat-area::-webkit-scrollbar-track {
+            background: #1a0033;
+        }
+
+        .chat-area::-webkit-scrollbar-thumb {
+            background: #6a0dad;
+            border-radius: 5px;
+        }
+
+        .chat-area::-webkit-scrollbar-thumb:hover {
+            background: #9d00ff;
+        }
+
+        .message {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            flex-shrink: 0;
+        }
+
+        .message.user .avatar {
+            background: linear-gradient(135deg, #00ff00, #00cc00);
+            color: #000;
+            border: 2px solid #00ff00;
+        }
+
+        .message.joker .avatar {
+            background: linear-gradient(135deg, #9d00ff, #6a0dad);
+            color: #00ff00;
+            border: 2px solid #00ff00;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 15px;
+            border-radius: 15px;
+            position: relative;
+            word-wrap: break-word;
+        }
+
+        .message.user .message-content {
+            background: linear-gradient(135deg, #00ff00, #00cc00);
+            color: #000;
+            border: 2px solid #00ff00;
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.3);
+        }
+
+        .message.joker .message-content {
+            background: linear-gradient(135deg, #4b0082, #2d004d);
+            color: #00ff00;
+            border: 2px solid #9d00ff;
+            box-shadow: 0 0 15px rgba(157, 0, 255, 0.3);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 10px;
+            color: #b19cd9;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .loading-dots {
+            display: inline-block;
+        }
+
+        .loading-dots span {
+            animation: blink 1.4s infinite;
+            font-size: 1.5em;
+        }
+
+        .loading-dots span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .loading-dots span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes blink {
+            0%, 80%, 100% { opacity: 0; }
+            40% { opacity: 1; }
+        }
+
+        .input-area {
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            border-top: 3px solid #9d00ff;
+            display: flex;
+            gap: 10px;
+        }
+
+        #messageInput {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #6a0dad;
+            border-radius: 10px;
+            background: rgba(26, 0, 51, 0.8);
+            color: #00ff00;
+            font-size: 1em;
+            font-family: 'Roboto', sans-serif;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        #messageInput:focus {
+            border-color: #9d00ff;
+            box-shadow: 0 0 15px rgba(157, 0, 255, 0.5);
+        }
+
+        #messageInput::placeholder {
+            color: #b19cd9;
+        }
+
+        #sendButton {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #6a0dad, #9d00ff);
+            color: #00ff00;
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Creepster', cursive;
+            text-shadow: 0 0 5px #00ff00;
+        }
+
+        #sendButton:hover {
+            background: linear-gradient(135deg, #9d00ff, #b19cd9);
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.5);
+        }
+
+        #sendButton:active {
+            transform: scale(0.95);
+        }
+
+        #sendButton:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: scale(1);
+        }
+
+        .welcome-message {
+            text-align: center;
+            padding: 40px 20px;
+            color: #b19cd9;
+        }
+
+        .welcome-message h2 {
+            font-family: 'Creepster', cursive;
+            color: #9d00ff;
+            font-size: 2em;
+            margin-bottom: 15px;
+            text-shadow: 0 0 10px #9d00ff;
+        }
+
+        .welcome-message p {
+            font-size: 1.1em;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .corner-decoration {
+            position: absolute;
+            font-size: 60px;
+            opacity: 0.1;
+            pointer-events: none;
+            font-family: 'Creepster', cursive;
+        }
+
+        .corner-decoration.top-left {
+            top: 10px;
+            left: 10px;
+            color: #00ff00;
+        }
+
+        .corner-decoration.bottom-right {
+            bottom: 10px;
+            right: 10px;
+            color: #9d00ff;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .message-content {
+                max-width: 85%;
+            }
+
+            .avatar {
+                width: 40px;
+                height: 40px;
+                font-size: 1.2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="corner-decoration top-left">🃏</div>
+        <div class="corner-decoration bottom-right">😈</div>
+
+        <div class="header">
+            <h1>🃏 THE JOKER 🃏</h1>
+            <p>"Why so serious? Let's put a smile on that face!"</p>
+        </div>
+
+        <div class="chat-area" id="chatArea">
+            <div class="welcome-message">
+                <h2>Welcome to Chaos!</h2>
+                <p>You're about to chat with the Clown Prince of Crime himself.</p>
+                <p>Remember... it only takes one bad day to reduce the sanest man alive to lunacy.</p>
+                <p><strong>Go ahead, ask me anything... if you dare! 😈</strong></p>
+            </div>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="loading-dots">
+                <span>.</span><span>.</span><span>.</span>
+            </div>
+            <p>The Joker is thinking...</p>
+        </div>
+
+        <div class="input-area">
+            <input
+                type="text"
+                id="messageInput"
+                placeholder="Type your message... if you're brave enough..."
+                autocomplete="off"
+            />
+            <button id="sendButton">SEND</button>
+        </div>
+    </div>
+
+    <script>
+        const chatArea = document.getElementById('chatArea');
+        const messageInput = document.getElementById('messageInput');
+        const sendButton = document.getElementById('sendButton');
+        const loading = document.getElementById('loading');
+
+        // Generate unique thread ID for this session
+        const threadId = 'thread_' + Date.now();
+
+        // Add message to chat
+        function addMessage(content, isUser = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'joker'}`;
+
+            const avatar = document.createElement('div');
+            avatar.className = 'avatar';
+            avatar.textContent = isUser ? '👤' : '🃏';
+
+            const messageContent = document.createElement('div');
+            messageContent.className = 'message-content';
+            messageContent.textContent = content;
+
+            messageDiv.appendChild(avatar);
+            messageDiv.appendChild(messageContent);
+
+            // Remove welcome message if it exists
+            const welcomeMsg = chatArea.querySelector('.welcome-message');
+            if (welcomeMsg) {
+                welcomeMsg.remove();
+            }
+
+            chatArea.appendChild(messageDiv);
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+
+        // Send message
+        async function sendMessage() {
+            const message = messageInput.value.trim();
+            if (!message) return;
+
+            // Disable input
+            messageInput.disabled = true;
+            sendButton.disabled = true;
+
+            // Add user message
+            addMessage(message, true);
+            messageInput.value = '';
+
+            // Show loading
+            loading.classList.add('active');
+
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        message: message,
+                        thread_id: threadId
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+
+                const data = await response.json();
+
+                // Hide loading
+                loading.classList.remove('active');
+
+                // Add Joker's response
+                addMessage(data.response, false);
+
+            } catch (error) {
+                console.error('Error:', error);
+                loading.classList.remove('active');
+                addMessage('Hahaha... seems like something went wrong. Even chaos has its limits! Try again...', false);
+            } finally {
+                // Re-enable input
+                messageInput.disabled = false;
+                sendButton.disabled = false;
+                messageInput.focus();
+            }
+        }
+
+        // Event listeners
+        sendButton.addEventListener('click', sendMessage);
+
+        messageInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        // Focus on input when page loads
+        window.addEventListener('load', () => {
+            messageInput.focus();
+        });
+
+        // Add some initial laughs in the background (easter egg)
+        const laughs = ['Ha!', 'Haha!', 'Hahaha!'];
+        let laughCount = 0;
+
+        function addRandomLaugh() {
+            if (laughCount < 3 && Math.random() > 0.7) {
+                console.log(laughs[laughCount % laughs.length]);
+                laughCount++;
+            }
+        }
+
+        setInterval(addRandomLaugh, 5000);
+    </script>
+</body>
+</html>
